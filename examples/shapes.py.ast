@@ -1,0 +1,908 @@
+{
+  "kind": "Program",
+  "location": [2, 1, 46, 1],
+  "declarations": [
+    {
+      "kind": "ClassDef",
+      "location": [2, 1, 12, 0],
+      "name": {
+        "kind": "Identifier",
+        "location": [2, 7, 2, 11],
+        "name": "Shape"
+      },
+      "superClass": {
+        "kind": "Identifier",
+        "location": [2, 13, 2, 18],
+        "name": "object"
+      },
+      "declarations": [
+        {
+          "kind": "VarDef",
+          "location": [3, 5, 3, 23],
+          "var": {
+            "kind": "TypedVar",
+            "location": [3, 5, 3, 13],
+            "identifier": {
+              "kind": "Identifier",
+              "location": [3, 5, 3, 8],
+              "name": "name"
+            },
+            "type": {
+              "kind": "ClassType",
+              "location": [3, 11, 3, 13],
+              "className": "str"
+            }
+          },
+          "value": {
+            "kind": "StringLiteral",
+            "location": [3, 17, 3, 23],
+            "value": "shape"
+          }
+        },
+        {
+          "kind": "FuncDef",
+          "location": [5, 5, 6, 17],
+          "name": {
+            "kind": "Identifier",
+            "location": [5, 9, 5, 12],
+            "name": "area"
+          },
+          "params": [
+            {
+              "kind": "TypedVar",
+              "location": [5, 14, 5, 26],
+              "identifier": {
+                "kind": "Identifier",
+                "location": [5, 14, 5, 17],
+                "name": "self"
+              },
+              "type": {
+                "kind": "ClassType",
+                "location": [5, 20, 5, 26],
+                "className": "Shape"
+              }
+            }
+          ],
+          "returnType": {
+            "kind": "ClassType",
+            "location": [5, 32, 5, 34],
+            "className": "int"
+          },
+          "declarations": [],
+          "statements": [
+            {
+              "kind": "ReturnStmt",
+              "location": [6, 9, 6, 16],
+              "value": {
+                "kind": "IntegerLiteral",
+                "location": [6, 16, 6, 16],
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "kind": "FuncDef",
+          "location": [8, 5, 10, 27],
+          "name": {
+            "kind": "Identifier",
+            "location": [8, 9, 8, 16],
+            "name": "describe"
+          },
+          "params": [
+            {
+              "kind": "TypedVar",
+              "location": [8, 18, 8, 30],
+              "identifier": {
+                "kind": "Identifier",
+                "location": [8, 18, 8, 21],
+                "name": "self"
+              },
+              "type": {
+                "kind": "ClassType",
+                "location": [8, 24, 8, 30],
+                "className": "Shape"
+              }
+            }
+          ],
+          "returnType": {
+            "kind": "ClassType",
+            "location": [8, 36, 8, 41],
+            "className": "object"
+          },
+          "declarations": [],
+          "statements": [
+            {
+              "kind": "ExprStmt",
+              "location": [9, 9, 9, 24],
+              "expr": {
+                "kind": "CallExpr",
+                "location": [9, 9, 9, 24],
+                "function": {
+                  "kind": "Identifier",
+                  "location": [9, 9, 9, 13],
+                  "name": "print"
+                },
+                "args": [
+                  {
+                    "kind": "MemberExpr",
+                    "location": [9, 15, 9, 23],
+                    "object": {
+                      "kind": "Identifier",
+                      "location": [9, 15, 9, 18],
+                      "name": "self"
+                    },
+                    "member": {
+                      "kind": "Identifier",
+                      "location": [9, 20, 9, 23],
+                      "name": "name"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "ExprStmt",
+              "location": [10, 9, 10, 26],
+              "expr": {
+                "kind": "CallExpr",
+                "location": [10, 9, 10, 26],
+                "function": {
+                  "kind": "Identifier",
+                  "location": [10, 9, 10, 13],
+                  "name": "print"
+                },
+                "args": [
+                  {
+                    "kind": "MethodCallExpr",
+                    "location": [10, 15, 10, 25],
+                    "method": {
+                      "kind": "MemberExpr",
+                      "location": [10, 15, 10, 23],
+                      "object": {
+                        "kind": "Identifier",
+                        "location": [10, 15, 10, 18],
+                        "name": "self"
+                      },
+                      "member": {
+                        "kind": "Identifier",
+                        "location": [10, 20, 10, 23],
+                        "name": "area"
+                      }
+                    },
+                    "args": []
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "ClassDef",
+      "location": [12, 1, 18, 0],
+      "name": {
+        "kind": "Identifier",
+        "location": [12, 7, 12, 12],
+        "name": "Square"
+      },
+      "superClass": {
+        "kind": "Identifier",
+        "location": [12, 14, 12, 18],
+        "name": "Shape"
+      },
+      "declarations": [
+        {
+          "kind": "VarDef",
+          "location": [13, 5, 13, 17],
+          "var": {
+            "kind": "TypedVar",
+            "location": [13, 5, 13, 13],
+            "identifier": {
+              "kind": "Identifier",
+              "location": [13, 5, 13, 8],
+              "name": "side"
+            },
+            "type": {
+              "kind": "ClassType",
+              "location": [13, 11, 13, 13],
+              "className": "int"
+            }
+          },
+          "value": {
+            "kind": "IntegerLiteral",
+            "location": [13, 17, 13, 17],
+            "value": 1
+          }
+        },
+        {
+          "kind": "FuncDef",
+          "location": [15, 5, 16, 37],
+          "name": {
+            "kind": "Identifier",
+            "location": [15, 9, 15, 12],
+            "name": "area"
+          },
+          "params": [
+            {
+              "kind": "TypedVar",
+              "location": [15, 14, 15, 27],
+              "identifier": {
+                "kind": "Identifier",
+                "location": [15, 14, 15, 17],
+                "name": "self"
+              },
+              "type": {
+                "kind": "ClassType",
+                "location": [15, 20, 15, 27],
+                "className": "Square"
+              }
+            }
+          ],
+          "returnType": {
+            "kind": "ClassType",
+            "location": [15, 33, 15, 35],
+            "className": "int"
+          },
+          "declarations": [],
+          "statements": [
+            {
+              "kind": "ReturnStmt",
+              "location": [16, 9, 16, 36],
+              "value": {
+                "kind": "BinaryExpr",
+                "location": [16, 16, 16, 36],
+                "left": {
+                  "kind": "MemberExpr",
+                  "location": [16, 16, 16, 24],
+                  "object": {
+                    "kind": "Identifier",
+                    "location": [16, 16, 16, 19],
+                    "name": "self"
+                  },
+                  "member": {
+                    "kind": "Identifier",
+                    "location": [16, 21, 16, 24],
+                    "name": "side"
+                  }
+                },
+                "operator": "*",
+                "right": {
+                  "kind": "MemberExpr",
+                  "location": [16, 28, 16, 36],
+                  "object": {
+                    "kind": "Identifier",
+                    "location": [16, 28, 16, 31],
+                    "name": "self"
+                  },
+                  "member": {
+                    "kind": "Identifier",
+                    "location": [16, 33, 16, 36],
+                    "name": "side"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "FuncDef",
+      "location": [18, 1, 23, 18],
+      "name": {
+        "kind": "Identifier",
+        "location": [18, 5, 18, 15],
+        "name": "make_square"
+      },
+      "params": [
+        {
+          "kind": "TypedVar",
+          "location": [18, 17, 18, 25],
+          "identifier": {
+            "kind": "Identifier",
+            "location": [18, 17, 18, 20],
+            "name": "side"
+          },
+          "type": {
+            "kind": "ClassType",
+            "location": [18, 23, 18, 25],
+            "className": "int"
+          }
+        }
+      ],
+      "returnType": {
+        "kind": "ClassType",
+        "location": [18, 31, 18, 36],
+        "className": "Square"
+      },
+      "declarations": [
+        {
+          "kind": "VarDef",
+          "location": [19, 5, 19, 25],
+          "var": {
+            "kind": "TypedVar",
+            "location": [19, 5, 19, 18],
+            "identifier": {
+              "kind": "Identifier",
+              "location": [19, 5, 19, 10],
+              "name": "square"
+            },
+            "type": {
+              "kind": "ClassType",
+              "location": [19, 13, 19, 18],
+              "className": "Square"
+            }
+          },
+          "value": {
+            "kind": "NoneLiteral",
+            "location": [19, 22, 19, 25]
+          }
+        }
+      ],
+      "statements": [
+        {
+          "kind": "AssignStmt",
+          "location": [20, 5, 20, 21],
+          "targets": [
+            {
+              "kind": "Identifier",
+              "location": [20, 5, 20, 10],
+              "name": "square"
+            }
+          ],
+          "value": {
+            "kind": "CallExpr",
+            "location": [20, 14, 20, 21],
+            "function": {
+              "kind": "Identifier",
+              "location": [20, 14, 20, 19],
+              "name": "Square"
+            },
+            "args": []
+          }
+        },
+        {
+          "kind": "AssignStmt",
+          "location": [21, 5, 21, 26],
+          "targets": [
+            {
+              "kind": "MemberExpr",
+              "location": [21, 5, 21, 15],
+              "object": {
+                "kind": "Identifier",
+                "location": [21, 5, 21, 10],
+                "name": "square"
+              },
+              "member": {
+                "kind": "Identifier",
+                "location": [21, 12, 21, 15],
+                "name": "name"
+              }
+            }
+          ],
+          "value": {
+            "kind": "StringLiteral",
+            "location": [21, 19, 21, 26],
+            "value": "square"
+          }
+        },
+        {
+          "kind": "AssignStmt",
+          "location": [22, 5, 22, 22],
+          "targets": [
+            {
+              "kind": "MemberExpr",
+              "location": [22, 5, 22, 15],
+              "object": {
+                "kind": "Identifier",
+                "location": [22, 5, 22, 10],
+                "name": "square"
+              },
+              "member": {
+                "kind": "Identifier",
+                "location": [22, 12, 22, 15],
+                "name": "side"
+              }
+            }
+          ],
+          "value": {
+            "kind": "Identifier",
+            "location": [22, 19, 22, 22],
+            "name": "side"
+          }
+        },
+        {
+          "kind": "ReturnStmt",
+          "location": [23, 5, 23, 17],
+          "value": {
+            "kind": "Identifier",
+            "location": [23, 12, 23, 17],
+            "name": "square"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "FuncDef",
+      "location": [25, 1, 30, 18],
+      "name": {
+        "kind": "Identifier",
+        "location": [25, 5, 25, 9],
+        "name": "total"
+      },
+      "params": [
+        {
+          "kind": "TypedVar",
+          "location": [25, 11, 25, 25],
+          "identifier": {
+            "kind": "Identifier",
+            "location": [25, 11, 25, 16],
+            "name": "shapes"
+          },
+          "type": {
+            "kind": "ListType",
+            "location": [25, 19, 25, 25],
+            "elementType": {
+              "kind": "ClassType",
+              "location": [25, 20, 25, 24],
+              "className": "Shape"
+            }
+          }
+        }
+      ],
+      "returnType": {
+        "kind": "ClassType",
+        "location": [25, 31, 25, 33],
+        "className": "int"
+      },
+      "declarations": [
+        {
+          "kind": "VarDef",
+          "location": [26, 5, 26, 19],
+          "var": {
+            "kind": "TypedVar",
+            "location": [26, 5, 26, 15],
+            "identifier": {
+              "kind": "Identifier",
+              "location": [26, 5, 26, 10],
+              "name": "result"
+            },
+            "type": {
+              "kind": "ClassType",
+              "location": [26, 13, 26, 15],
+              "className": "int"
+            }
+          },
+          "value": {
+            "kind": "IntegerLiteral",
+            "location": [26, 19, 26, 19],
+            "value": 0
+          }
+        },
+        {
+          "kind": "VarDef",
+          "location": [27, 5, 27, 23],
+          "var": {
+            "kind": "TypedVar",
+            "location": [27, 5, 27, 16],
+            "identifier": {
+              "kind": "Identifier",
+              "location": [27, 5, 27, 9],
+              "name": "shape"
+            },
+            "type": {
+              "kind": "ClassType",
+              "location": [27, 12, 27, 16],
+              "className": "Shape"
+            }
+          },
+          "value": {
+            "kind": "NoneLiteral",
+            "location": [27, 20, 27, 23]
+          }
+        }
+      ],
+      "statements": [
+        {
+          "kind": "ForStmt",
+          "location": [28, 5, 30, 4],
+          "identifier": {
+            "kind": "Identifier",
+            "location": [28, 9, 28, 13],
+            "name": "shape"
+          },
+          "iterable": {
+            "kind": "Identifier",
+            "location": [28, 18, 28, 23],
+            "name": "shapes"
+          },
+          "body": [
+            {
+              "kind": "AssignStmt",
+              "location": [29, 9, 29, 38],
+              "targets": [
+                {
+                  "kind": "Identifier",
+                  "location": [29, 9, 29, 14],
+                  "name": "result"
+                }
+              ],
+              "value": {
+                "kind": "BinaryExpr",
+                "location": [29, 18, 29, 38],
+                "left": {
+                  "kind": "Identifier",
+                  "location": [29, 18, 29, 23],
+                  "name": "result"
+                },
+                "operator": "+",
+                "right": {
+                  "kind": "MethodCallExpr",
+                  "location": [29, 27, 29, 38],
+                  "method": {
+                    "kind": "MemberExpr",
+                    "location": [29, 27, 29, 36],
+                    "object": {
+                      "kind": "Identifier",
+                      "location": [29, 27, 29, 31],
+                      "name": "shape"
+                    },
+                    "member": {
+                      "kind": "Identifier",
+                      "location": [29, 33, 29, 36],
+                      "name": "area"
+                    }
+                  },
+                  "args": []
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "ReturnStmt",
+          "location": [30, 5, 30, 17],
+          "value": {
+            "kind": "Identifier",
+            "location": [30, 12, 30, 17],
+            "name": "result"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "VarDef",
+      "location": [32, 1, 32, 22],
+      "var": {
+        "kind": "TypedVar",
+        "location": [32, 1, 32, 15],
+        "identifier": {
+          "kind": "Identifier",
+          "location": [32, 1, 32, 6],
+          "name": "shapes"
+        },
+        "type": {
+          "kind": "ListType",
+          "location": [32, 9, 32, 15],
+          "elementType": {
+            "kind": "ClassType",
+            "location": [32, 10, 32, 14],
+            "className": "Shape"
+          }
+        }
+      },
+      "value": {
+        "kind": "NoneLiteral",
+        "location": [32, 19, 32, 22]
+      }
+    },
+    {
+      "kind": "VarDef",
+      "location": [33, 1, 33, 10],
+      "var": {
+        "kind": "TypedVar",
+        "location": [33, 1, 33, 6],
+        "identifier": {
+          "kind": "Identifier",
+          "location": [33, 1, 33, 1],
+          "name": "i"
+        },
+        "type": {
+          "kind": "ClassType",
+          "location": [33, 4, 33, 6],
+          "className": "int"
+        }
+      },
+      "value": {
+        "kind": "IntegerLiteral",
+        "location": [33, 10, 33, 10],
+        "value": 1
+      }
+    }
+  ],
+  "statements": [
+    {
+      "kind": "AssignStmt",
+      "location": [35, 1, 35, 18],
+      "targets": [
+        {
+          "kind": "Identifier",
+          "location": [35, 1, 35, 6],
+          "name": "shapes"
+        }
+      ],
+      "value": {
+        "kind": "ListExpr",
+        "location": [35, 10, 35, 18],
+        "elements": [
+          {
+            "kind": "CallExpr",
+            "location": [35, 11, 35, 17],
+            "function": {
+              "kind": "Identifier",
+              "location": [35, 11, 35, 15],
+              "name": "Shape"
+            },
+            "args": []
+          }
+        ]
+      }
+    },
+    {
+      "kind": "WhileStmt",
+      "location": [36, 1, 40, 0],
+      "condition": {
+        "kind": "BinaryExpr",
+        "location": [36, 7, 36, 12],
+        "left": {
+          "kind": "Identifier",
+          "location": [36, 7, 36, 7],
+          "name": "i"
+        },
+        "operator": "<=",
+        "right": {
+          "kind": "IntegerLiteral",
+          "location": [36, 12, 36, 12],
+          "value": 3
+        }
+      },
+      "body": [
+        {
+          "kind": "AssignStmt",
+          "location": [37, 5, 37, 38],
+          "targets": [
+            {
+              "kind": "Identifier",
+              "location": [37, 5, 37, 10],
+              "name": "shapes"
+            }
+          ],
+          "value": {
+            "kind": "BinaryExpr",
+            "location": [37, 14, 37, 38],
+            "left": {
+              "kind": "Identifier",
+              "location": [37, 14, 37, 19],
+              "name": "shapes"
+            },
+            "operator": "+",
+            "right": {
+              "kind": "ListExpr",
+              "location": [37, 23, 37, 38],
+              "elements": [
+                {
+                  "kind": "CallExpr",
+                  "location": [37, 24, 37, 37],
+                  "function": {
+                    "kind": "Identifier",
+                    "location": [37, 24, 37, 34],
+                    "name": "make_square"
+                  },
+                  "args": [
+                    {
+                      "kind": "Identifier",
+                      "location": [37, 36, 37, 36],
+                      "name": "i"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "AssignStmt",
+          "location": [38, 5, 38, 13],
+          "targets": [
+            {
+              "kind": "Identifier",
+              "location": [38, 5, 38, 5],
+              "name": "i"
+            }
+          ],
+          "value": {
+            "kind": "BinaryExpr",
+            "location": [38, 9, 38, 13],
+            "left": {
+              "kind": "Identifier",
+              "location": [38, 9, 38, 9],
+              "name": "i"
+            },
+            "operator": "+",
+            "right": {
+              "kind": "IntegerLiteral",
+              "location": [38, 13, 38, 13],
+              "value": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "IfStmt",
+      "location": [40, 1, 46, 1],
+      "condition": {
+        "kind": "BinaryExpr",
+        "location": [40, 4, 40, 42],
+        "left": {
+          "kind": "BinaryExpr",
+          "location": [40, 4, 40, 21],
+          "left": {
+            "kind": "CallExpr",
+            "location": [40, 4, 40, 16],
+            "function": {
+              "kind": "Identifier",
+              "location": [40, 4, 40, 8],
+              "name": "total"
+            },
+            "args": [
+              {
+                "kind": "Identifier",
+                "location": [40, 10, 40, 15],
+                "name": "shapes"
+              }
+            ]
+          },
+          "operator": ">",
+          "right": {
+            "kind": "IntegerLiteral",
+            "location": [40, 20, 40, 21],
+            "value": 10
+          }
+        },
+        "operator": "and",
+        "right": {
+          "kind": "BinaryExpr",
+          "location": [40, 27, 40, 42],
+          "left": {
+            "kind": "CallExpr",
+            "location": [40, 27, 40, 37],
+            "function": {
+              "kind": "Identifier",
+              "location": [40, 27, 40, 29],
+              "name": "len"
+            },
+            "args": [
+              {
+                "kind": "Identifier",
+                "location": [40, 31, 40, 36],
+                "name": "shapes"
+              }
+            ]
+          },
+          "operator": "==",
+          "right": {
+            "kind": "IntegerLiteral",
+            "location": [40, 42, 40, 42],
+            "value": 4
+          }
+        }
+      },
+      "thenBody": [
+        {
+          "kind": "ExprStmt",
+          "location": [41, 5, 41, 16],
+          "expr": {
+            "kind": "CallExpr",
+            "location": [41, 5, 41, 16],
+            "function": {
+              "kind": "Identifier",
+              "location": [41, 5, 41, 9],
+              "name": "print"
+            },
+            "args": [
+              {
+                "kind": "StringLiteral",
+                "location": [41, 11, 41, 15],
+                "value": "big"
+              }
+            ]
+          }
+        }
+      ],
+      "elseBody": [
+        {
+          "kind": "IfStmt",
+          "location": [42, 1, 46, 1],
+          "condition": {
+            "kind": "BinaryExpr",
+            "location": [42, 6, 42, 23],
+            "left": {
+              "kind": "CallExpr",
+              "location": [42, 6, 42, 18],
+              "function": {
+                "kind": "Identifier",
+                "location": [42, 6, 42, 10],
+                "name": "total"
+              },
+              "args": [
+                {
+                  "kind": "Identifier",
+                  "location": [42, 12, 42, 17],
+                  "name": "shapes"
+                }
+              ]
+            },
+            "operator": "==",
+            "right": {
+              "kind": "IntegerLiteral",
+              "location": [42, 23, 42, 23],
+              "value": 0
+            }
+          },
+          "thenBody": [
+            {
+              "kind": "ExprStmt",
+              "location": [43, 5, 43, 18],
+              "expr": {
+                "kind": "CallExpr",
+                "location": [43, 5, 43, 18],
+                "function": {
+                  "kind": "Identifier",
+                  "location": [43, 5, 43, 9],
+                  "name": "print"
+                },
+                "args": [
+                  {
+                    "kind": "StringLiteral",
+                    "location": [43, 11, 43, 17],
+                    "value": "empty"
+                  }
+                ]
+              }
+            }
+          ],
+          "elseBody": [
+            {
+              "kind": "ExprStmt",
+              "location": [45, 5, 45, 18],
+              "expr": {
+                "kind": "CallExpr",
+                "location": [45, 5, 45, 18],
+                "function": {
+                  "kind": "Identifier",
+                  "location": [45, 5, 45, 9],
+                  "name": "print"
+                },
+                "args": [
+                  {
+                    "kind": "StringLiteral",
+                    "location": [45, 11, 45, 17],
+                    "value": "small"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": {
+    "kind": "Errors",
+    "location": [0, 0, 0, 0],
+    "errors": []
+  }
+}
