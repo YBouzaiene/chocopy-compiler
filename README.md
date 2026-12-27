@@ -1,8 +1,44 @@
 # ChocoPy compiler
 
-A small compiler for ChocoPy, a statically typed subset of Python, written in
-Java. It turns a program into RISC-V (RV32IM) assembly that runs on the Venus
-simulator, in three stages:
+A compiler for ChocoPy, a statically typed subset of Python, that produces RISC-V assembly and ships its own runtime.
+
+[![Java 21](https://img.shields.io/badge/Java-21-blue.svg)](pom.xml)
+[![Maven 3.8+](https://img.shields.io/badge/Maven-3.8%2B-blue.svg)](pom.xml)
+
+**[Slides (PDF)](docs/slides/slides.pdf)** · **[Example program](examples/greet.py)** · **[ChocoPy](https://chocopy.org)**
+
+![Title slide](docs/slides/preview-01.png)
+
+![Slide: the pipeline from source to assembly](docs/slides/preview-04.png)
+
+![Slide: code generation](docs/slides/preview-08.png)
+
+![Slide: test results](docs/slides/preview-12.png)
+
+## What and why
+
+A compiler is easiest to understand when every step can be read on its own. This one goes the whole way, from source text to a running program, in small passes written by hand: classes, inheritance, nested functions, lists and strings are all supported.
+
+It is written in Java and turns a program into RISC-V (RV32IM) assembly that runs on the Venus simulator.
+
+## Architecture
+
+```text
+ program.py
+      |
+      v
+ Lexer, Parser ................ syntax tree            (ast)
+      |
+      v
+ DeclarationAnalyzer
+ TypeChecker .................. typed tree and errors  (check)
+      |
+      v
+ CodeGenerator + runtime.s .... RISC-V assembly        (compile)
+      |
+      v
+ Venus simulator .............. output
+```
 
 | Stage | Input → output |
 | --- | --- |
@@ -10,37 +46,9 @@ simulator, in three stages:
 | 2. Semantic analysis | syntax tree → typed syntax tree and errors |
 | 3. Code generation | typed syntax tree → RISC-V assembly |
 
-Implements the ChocoPy language designed at UC Berkeley (https://chocopy.org).
+## The three stages
 
-## Build, run, test
-
-Requires JDK 21 and Maven 3.8 or newer. The compiler has no runtime
-dependencies; the tests use JUnit, Jackson and the Venus simulator, which Maven
-downloads.
-
-```bash
-mvn package                                            # build and test
-java -jar target/chocopy.jar ast program.py            # print the syntax tree
-java -jar target/chocopy.jar check program.py          # print the typed tree
-java -jar target/chocopy.jar compile program.py        # print the assembly
-mvn -q test-compile exec:java -Dexec.args=program.py   # compile and run
-mvn test -Dsuite=/path/to/programs                     # also test an external suite
-```
-
-The exit code of the jar is `0` on success, `1` if the program has errors and
-`2` for a usage or file problem. Errors are also printed to standard error.
-
-An external suite is any directory tree of `x.py` files with the expected
-results next to them:
-
-| File | Checked |
-| --- | --- |
-| `x.py.ast` | syntax tree |
-| `x.py.ast.typed` | typed tree; for an invalid program, its errors |
-| `x.py.out` or `x.py.ast.typed.s.result` | what the compiled program prints |
-| `x.py.in` | input for the compiled program |
-
-## Stage 1: lexing and parsing
+### Stage 1: lexing and parsing
 
 ```
 source ──► Lexer ──► tokens ──► Parser ──► AST ──► AstJson ──► JSON
@@ -63,7 +71,7 @@ Design notes:
   the line, carry on. If that line opened a block, its lines are still parsed.
 - **Locations** are `[first line, first column, last line, last column]`.
 
-## Stage 2: semantic analysis
+### Stage 2: semantic analysis
 
 ```
 AST ──► DeclarationAnalyzer ──► classes and scopes ──► TypeChecker ──► types and errors
@@ -87,7 +95,7 @@ Design notes:
 - **One error per node, and a sensible type anyway.** `1 + "a"` is still an
   `int`, so one mistake does not set off a chain of others.
 
-## Stage 3: code generation
+### Stage 3: code generation
 
 ```
 typed AST ──► CodeGenerator ──► data + main + functions + runtime.s ──► assembly
@@ -243,6 +251,51 @@ of compiled programs. Against an external suite of example programs:
 
 The first three counts include the programs in [`examples/`](examples/).
 
+## Install and test
+
+Requires JDK 21 and Maven 3.8 or newer. The compiler has no runtime
+dependencies; the tests use JUnit, Jackson and the Venus simulator, which Maven
+downloads.
+
+```bash
+mvn package                                            # build and test
+java -jar target/chocopy.jar ast program.py            # print the syntax tree
+java -jar target/chocopy.jar check program.py          # print the typed tree
+java -jar target/chocopy.jar compile program.py        # print the assembly
+mvn -q test-compile exec:java -Dexec.args=program.py   # compile and run
+mvn test -Dsuite=/path/to/programs                     # also test an external suite
+```
+
+The exit code of the jar is `0` on success, `1` if the program has errors and
+`2` for a usage or file problem. Errors are also printed to standard error.
+
+An external suite is any directory tree of `x.py` files with the expected
+results next to them:
+
+| File | Checked |
+| --- | --- |
+| `x.py.ast` | syntax tree |
+| `x.py.ast.typed` | typed tree; for an invalid program, its errors |
+| `x.py.out` or `x.py.ast.typed.s.result` | what the compiled program prints |
+| `x.py.in` | input for the compiled program |
+
+## Repository layout
+
+```text
+src/main/java/chocopy/              command line entry point (Main)
+src/main/java/chocopy/lexer/        scanner
+src/main/java/chocopy/parser/       recursive descent parser
+src/main/java/chocopy/ast/          syntax tree records
+src/main/java/chocopy/json/         JSON writer for the trees
+src/main/java/chocopy/types/        value and function types
+src/main/java/chocopy/semantic/     declarations, scopes, type checking
+src/main/java/chocopy/codegen/      RISC-V code generation
+src/main/resources/chocopy/         runtime.s
+src/test/java/chocopy/              unit tests, suite tests, program runner
+examples/                           example programs with expected results
+docs/slides/                        presentation, source, PDF and previews
+```
+
 ## Limitations
 
 - No garbage collection: a long-running program that keeps allocating ends with
@@ -255,3 +308,7 @@ The first three counts include the programs in [`examples/`](examples/).
 - Integer overflow wraps around.
 - A program with syntax errors is not type checked.
 - The assembly uses the system calls of the Venus simulator.
+
+## Background
+
+Implements the ChocoPy language designed at UC Berkeley (https://chocopy.org).
