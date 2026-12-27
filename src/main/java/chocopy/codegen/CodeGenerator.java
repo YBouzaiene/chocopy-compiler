@@ -125,6 +125,8 @@ public final class CodeGenerator {
         bool.addAttribute("__bool__", ValueType.BOOL, "0");
         ClassLayout string = object.subclass("str", DataSection.STR_TAG);
         string.addAttribute("__len__", ValueType.INT, "0");
+        // The characters of a string follow its length; "" is one word of zero bytes.
+        // The characters of a string follow its length; "" is one word of zero bytes.
         string.addAttribute("__str__", ValueType.INT, "0");
         for (ClassLayout layout : List.of(integer, bool, string)) {
             layout.emit(data);
