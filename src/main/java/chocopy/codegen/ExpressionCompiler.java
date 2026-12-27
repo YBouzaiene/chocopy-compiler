@@ -298,6 +298,7 @@ final class ExpressionCompiler {
     // when there is a remainder and the operands have opposite signs.
 
     private void floorDivide() {
+        asm.jumpIfZero("a0", "error_division");
         String done = asm.newLabel();
         asm.emit("div t2, t1, a0");
         asm.emit("rem t3, t1, a0");
@@ -310,6 +311,7 @@ final class ExpressionCompiler {
     }
 
     private void floorRemainder() {
+        asm.jumpIfZero("a0", "error_division");
         String done = asm.newLabel();
         asm.emit("rem t2, t1, a0");
         asm.emit("beqz t2, %s", done);

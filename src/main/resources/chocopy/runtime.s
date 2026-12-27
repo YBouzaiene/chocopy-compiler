@@ -27,6 +27,7 @@ alloc:
 alloc2:
     slli t0, a1, 2
     add t0, gp, t0              # t0 = end of the new object
+    bgtu t0, s11, error_memory
     lw t1, 4(a0)                # t1 = words to copy, at most a1
     ble t1, a1, alloc_copy
     mv t1, a1
@@ -323,6 +324,10 @@ error_argument:
     la a0, message_argument
     j abort
 
+error_division:
+    li a1, 2
+    la a0, message_division
+    j abort
 error_index:
     li a1, 3
     la a0, message_index
@@ -330,6 +335,10 @@ error_index:
 error_none:
     li a1, 4
     la a0, message_none
+    j abort
+error_memory:
+    li a1, 5
+    la a0, message_memory
     j abort
 
 # Prints the string at a0 and exits with code a1.
@@ -352,7 +361,11 @@ text_false:
     .string "False"
 message_argument:
     .string "Invalid argument"
+message_division:
+    .string "Division by zero"
 message_index:
     .string "Index out of bounds"
 message_none:
     .string "Operation on None"
+message_memory:
+    .string "Out of memory"

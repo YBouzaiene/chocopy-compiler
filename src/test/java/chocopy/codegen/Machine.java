@@ -55,7 +55,11 @@ final class Machine {
 
     /** Everything the program printed, given {@code input} on standard input. */
     static String run(String source, String input) {
-        AssemblerOutput assembled = Assembler.INSTANCE.assemble(compile(source));
+        return runAssembly(compile(source), input);
+    }
+
+    static String runAssembly(String assembly, String input) {
+        AssemblerOutput assembled = Assembler.INSTANCE.assemble(assembly);
         if (!assembled.getErrors().isEmpty()) {
             throw new IllegalStateException("assembler: " + assembled.getErrors().get(0));
         }
