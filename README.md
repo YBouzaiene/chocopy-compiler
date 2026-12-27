@@ -7,14 +7,6 @@ A compiler for ChocoPy, a statically typed subset of Python, that produces RISC-
 
 **[Slides (PDF)](docs/slides/slides.pdf)** · **[Example program](examples/greet.py)** · **[ChocoPy](https://chocopy.org)**
 
-![Title slide](docs/slides/preview-01.png)
-
-![Slide: the pipeline from source to assembly](docs/slides/preview-04.png)
-
-![Slide: code generation](docs/slides/preview-08.png)
-
-![Slide: test results](docs/slides/preview-12.png)
-
 ## What and why
 
 A compiler is easiest to understand when every step can be read on its own. This one goes the whole way, from source text to a running program, in small passes written by hand: classes, inheritance, nested functions, lists and strings are all supported.
