@@ -1,0 +1,376 @@
+{
+  "kind": "Program",
+  "location": [1, 1, 18, 1],
+  "declarations": [
+    {
+      "kind": "ClassDef",
+      "location": [1, 1, 8, 0],
+      "name": {
+        "kind": "Identifier",
+        "location": [1, 7, 1, 13],
+        "name": "Counter"
+      },
+      "superClass": {
+        "kind": "Identifier",
+        "location": [1, 15, 1, 20],
+        "name": "object"
+      },
+      "declarations": [
+        {
+          "kind": "VarDef",
+          "location": [2, 5, 2, 18],
+          "var": {
+            "kind": "TypedVar",
+            "location": [2, 5, 2, 14],
+            "identifier": {
+              "kind": "Identifier",
+              "location": [2, 5, 2, 9],
+              "name": "count"
+            },
+            "type": {
+              "kind": "ClassType",
+              "location": [2, 12, 2, 14],
+              "className": "int"
+            }
+          },
+          "value": {
+            "kind": "IntegerLiteral",
+            "location": [2, 18, 2, 18],
+            "value": 0
+          }
+        },
+        {
+          "kind": "FuncDef",
+          "location": [4, 5, 6, 26],
+          "name": {
+            "kind": "Identifier",
+            "location": [4, 9, 4, 11],
+            "name": "add"
+          },
+          "params": [
+            {
+              "kind": "TypedVar",
+              "location": [4, 13, 4, 27],
+              "identifier": {
+                "kind": "Identifier",
+                "location": [4, 13, 4, 16],
+                "name": "self"
+              },
+              "type": {
+                "kind": "ClassType",
+                "location": [4, 19, 4, 27],
+                "className": "Counter"
+              }
+            },
+            {
+              "kind": "TypedVar",
+              "location": [4, 30, 4, 40],
+              "identifier": {
+                "kind": "Identifier",
+                "location": [4, 30, 4, 35],
+                "name": "amount"
+              },
+              "type": {
+                "kind": "ClassType",
+                "location": [4, 38, 4, 40],
+                "className": "int"
+              }
+            }
+          ],
+          "returnType": {
+            "kind": "ClassType",
+            "location": [4, 46, 4, 48],
+            "className": "int"
+          },
+          "declarations": [],
+          "statements": [
+            {
+              "kind": "AssignStmt",
+              "location": [5, 9, 5, 40],
+              "targets": [
+                {
+                  "kind": "MemberExpr",
+                  "location": [5, 9, 5, 18],
+                  "object": {
+                    "kind": "Identifier",
+                    "location": [5, 9, 5, 12],
+                    "name": "self"
+                  },
+                  "member": {
+                    "kind": "Identifier",
+                    "location": [5, 14, 5, 18],
+                    "name": "count"
+                  }
+                }
+              ],
+              "value": {
+                "kind": "BinaryExpr",
+                "location": [5, 22, 5, 40],
+                "left": {
+                  "kind": "MemberExpr",
+                  "location": [5, 22, 5, 31],
+                  "object": {
+                    "kind": "Identifier",
+                    "location": [5, 22, 5, 25],
+                    "name": "self"
+                  },
+                  "member": {
+                    "kind": "Identifier",
+                    "location": [5, 27, 5, 31],
+                    "name": "count"
+                  }
+                },
+                "operator": "+",
+                "right": {
+                  "kind": "Identifier",
+                  "location": [5, 35, 5, 40],
+                  "name": "amount"
+                }
+              }
+            },
+            {
+              "kind": "ReturnStmt",
+              "location": [6, 9, 6, 25],
+              "value": {
+                "kind": "MemberExpr",
+                "location": [6, 16, 6, 25],
+                "object": {
+                  "kind": "Identifier",
+                  "location": [6, 16, 6, 19],
+                  "name": "self"
+                },
+                "member": {
+                  "kind": "Identifier",
+                  "location": [6, 21, 6, 25],
+                  "name": "count"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "VarDef",
+      "location": [8, 1, 8, 23],
+      "var": {
+        "kind": "TypedVar",
+        "location": [8, 1, 8, 16],
+        "identifier": {
+          "kind": "Identifier",
+          "location": [8, 1, 8, 7],
+          "name": "counter"
+        },
+        "type": {
+          "kind": "ClassType",
+          "location": [8, 10, 8, 16],
+          "className": "Counter"
+        }
+      },
+      "value": {
+        "kind": "NoneLiteral",
+        "location": [8, 20, 8, 23]
+      }
+    },
+    {
+      "kind": "VarDef",
+      "location": [9, 1, 9, 14],
+      "var": {
+        "kind": "TypedVar",
+        "location": [9, 1, 9, 10],
+        "identifier": {
+          "kind": "Identifier",
+          "location": [9, 1, 9, 5],
+          "name": "total"
+        },
+        "type": {
+          "kind": "ClassType",
+          "location": [9, 8, 9, 10],
+          "className": "int"
+        }
+      },
+      "value": {
+        "kind": "IntegerLiteral",
+        "location": [9, 14, 9, 14],
+        "value": 0
+      }
+    },
+    {
+      "kind": "VarDef",
+      "location": [10, 1, 10, 19],
+      "var": {
+        "kind": "TypedVar",
+        "location": [10, 1, 10, 9],
+        "identifier": {
+          "kind": "Identifier",
+          "location": [10, 1, 10, 4],
+          "name": "name"
+        },
+        "type": {
+          "kind": "ClassType",
+          "location": [10, 7, 10, 9],
+          "className": "str"
+        }
+      },
+      "value": {
+        "kind": "StringLiteral",
+        "location": [10, 13, 10, 19],
+        "value": "total"
+      }
+    }
+  ],
+  "statements": [
+    {
+      "kind": "AssignStmt",
+      "location": [12, 1, 12, 19],
+      "targets": [
+        {
+          "kind": "Identifier",
+          "location": [12, 1, 12, 7],
+          "name": "counter"
+        }
+      ],
+      "value": {
+        "kind": "CallExpr",
+        "location": [12, 11, 12, 19],
+        "function": {
+          "kind": "Identifier",
+          "location": [12, 11, 12, 17],
+          "name": "Counter"
+        },
+        "args": []
+      }
+    },
+    {
+      "kind": "AssignStmt",
+      "location": [13, 1, 13, 26],
+      "targets": [
+        {
+          "kind": "Identifier",
+          "location": [13, 1, 13, 5],
+          "name": "total"
+        }
+      ],
+      "value": {
+        "kind": "MethodCallExpr",
+        "location": [13, 9, 13, 26],
+        "method": {
+          "kind": "MemberExpr",
+          "location": [13, 9, 13, 19],
+          "object": {
+            "kind": "Identifier",
+            "location": [13, 9, 13, 15],
+            "name": "counter"
+          },
+          "member": {
+            "kind": "Identifier",
+            "location": [13, 17, 13, 19],
+            "name": "add"
+          }
+        },
+        "args": [
+          {
+            "kind": "StringLiteral",
+            "location": [13, 21, 13, 25],
+            "value": "one"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "AssignStmt",
+      "location": [14, 1, 14, 16],
+      "targets": [
+        {
+          "kind": "Identifier",
+          "location": [14, 1, 14, 5],
+          "name": "total"
+        }
+      ],
+      "value": {
+        "kind": "BinaryExpr",
+        "location": [14, 9, 14, 16],
+        "left": {
+          "kind": "Identifier",
+          "location": [14, 9, 14, 12],
+          "name": "name"
+        },
+        "operator": "+",
+        "right": {
+          "kind": "IntegerLiteral",
+          "location": [14, 16, 14, 16],
+          "value": 1
+        }
+      }
+    },
+    {
+      "kind": "ExprStmt",
+      "location": [15, 1, 15, 15],
+      "expr": {
+        "kind": "MethodCallExpr",
+        "location": [15, 1, 15, 15],
+        "method": {
+          "kind": "MemberExpr",
+          "location": [15, 1, 15, 13],
+          "object": {
+            "kind": "Identifier",
+            "location": [15, 1, 15, 7],
+            "name": "counter"
+          },
+          "member": {
+            "kind": "Identifier",
+            "location": [15, 9, 15, 13],
+            "name": "reset"
+          }
+        },
+        "args": []
+      }
+    },
+    {
+      "kind": "IfStmt",
+      "location": [16, 1, 18, 1],
+      "condition": {
+        "kind": "Identifier",
+        "location": [16, 4, 16, 8],
+        "name": "total"
+      },
+      "thenBody": [
+        {
+          "kind": "ExprStmt",
+          "location": [17, 5, 17, 21],
+          "expr": {
+            "kind": "CallExpr",
+            "location": [17, 5, 17, 21],
+            "function": {
+              "kind": "Identifier",
+              "location": [17, 5, 17, 9],
+              "name": "print"
+            },
+            "args": [
+              {
+                "kind": "IndexExpr",
+                "location": [17, 11, 17, 20],
+                "list": {
+                  "kind": "Identifier",
+                  "location": [17, 11, 17, 14],
+                  "name": "name"
+                },
+                "index": {
+                  "kind": "BooleanLiteral",
+                  "location": [17, 16, 17, 19],
+                  "value": true
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "elseBody": []
+    }
+  ],
+  "errors": {
+    "kind": "Errors",
+    "location": [0, 0, 0, 0],
+    "errors": []
+  }
+}
