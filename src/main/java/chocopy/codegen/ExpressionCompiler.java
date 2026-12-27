@@ -195,13 +195,19 @@ final class ExpressionCompiler {
     private void call(CallExpr call, Frame frame) {
         Binding.Function function =
                 (Binding.Function) frame.scope().lookup(call.function().name());
+        int pushed = call.args().size();
+        if (function.depth() > 1) {
+            // Static link: the frame of the function the callee is declared in.
+            asm.push(framePointer(function.depth() - 1, frame));
+            pushed++;
+        }
         for (int i = 0; i < call.args().size(); i++) {
             compileAs(call.args().get(i), function.type().parameters().get(i), frame);
             asm.push("a0");
         }
         asm.emit("jal ra, %s", function.label());
-        if (!call.args().isEmpty()) {
-            asm.emit("addi sp, sp, %d", 4 * call.args().size());
+        if (pushed > 0) {
+            asm.emit("addi sp, sp, %d", 4 * pushed);
         }
     }
 }

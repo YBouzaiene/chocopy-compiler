@@ -1,6 +1,7 @@
 package chocopy.codegen;
 
 import chocopy.ast.Declaration;
+import chocopy.ast.Declaration.FuncDef;
 import chocopy.ast.Declaration.VarDef;
 import chocopy.ast.Program;
 import chocopy.semantic.Annotations;
@@ -11,6 +12,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -38,11 +40,16 @@ public final class CodeGenerator {
 
     private String program(Program program) {
         predefined();
+        List<FuncDef> functions = new ArrayList<>();
         for (Declaration declaration : program.declarations()) {
-            if (declaration instanceof VarDef variable) {
-                global(variable);
-            } else {
-                throw new UnsupportedOperationException(
+            switch (declaration) {
+                case VarDef variable -> global(variable);
+                case FuncDef function -> {
+                    String name = function.name().name();
+                    globals.bind(name, FunctionCompiler.binding(function, name, 1));
+                    functions.add(function);
+                }
+                default -> throw new UnsupportedOperationException(
                         declaration.getClass().getSimpleName());
             }
         }
@@ -54,6 +61,10 @@ public final class CodeGenerator {
         statements.compile(program.statements(), Frame.topLevel(globals));
         text.emit("li a0, 10");
         text.emit("ecall");
+        FunctionCompiler compiler = new FunctionCompiler(text, data, statements, globals);
+        for (FuncDef function : functions) {
+            compiler.compile(function, function.name().name(), globals, List.of());
+        }
 
         // The heap starts after all data, so its label has to come last.
         return data.toString() + text + runtime() + ".data\n.align 2\nheap_start:\n";
@@ -94,7 +105,7 @@ public final class CodeGenerator {
 
     /** An object header (type tag, size in words, dispatch table) and attributes. */
     private void prototype(String label, int tag, String dispatchTable, String... attributes) {
-        List<String> words = new java.util.ArrayList<>(
+        List<String> words = new ArrayList<>(
                 List.of("" + tag, "" + (3 + attributes.length), dispatchTable));
         words.addAll(List.of(attributes));
         data.words(label, words);

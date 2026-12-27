@@ -6,6 +6,7 @@ import chocopy.ast.Stmt;
 import chocopy.ast.Stmt.AssignStmt;
 import chocopy.ast.Stmt.ExprStmt;
 import chocopy.ast.Stmt.IfStmt;
+import chocopy.ast.Stmt.ReturnStmt;
 import chocopy.ast.Stmt.WhileStmt;
 import chocopy.types.ValueType;
 
@@ -33,6 +34,7 @@ final class StatementCompiler {
             case AssignStmt assign -> assign(assign, frame);
             case IfStmt branch -> branch(branch, frame);
             case WhileStmt loop -> loop(loop, frame);
+            case ReturnStmt exit -> leave(exit, frame);
             default -> throw new UnsupportedOperationException(
                     statement.getClass().getSimpleName());
         }
@@ -53,6 +55,15 @@ final class StatementCompiler {
             }
         }
         asm.emit("addi sp, sp, 4");
+    }
+
+    private void leave(ReturnStmt statement, Frame frame) {
+        if (statement.value() == null) {
+            asm.emit("li a0, 0");
+        } else {
+            expressions.compileAs(statement.value(), frame.returnType(), frame);
+        }
+        asm.emit("j %s", frame.epilogue());
     }
 
     private void branch(IfStmt branch, Frame frame) {
