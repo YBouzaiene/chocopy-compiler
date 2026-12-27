@@ -1,33 +1,44 @@
 # ChocoPy compiler
 
 A small compiler for ChocoPy, a statically typed subset of Python, written in
-Java. It is built in three stages:
+Java. It turns a program into RISC-V (RV32IM) assembly that runs on the Venus
+simulator, in three stages:
 
-| Stage | Input → output | Status |
-| --- | --- | --- |
-| 1. Lexing and parsing | source → syntax tree as JSON | done |
-| 2. Semantic analysis | syntax tree → typed syntax tree and errors | done |
-| 3. Code generation | typed syntax tree → RISC-V assembly | planned |
+| Stage | Input → output |
+| --- | --- |
+| 1. Lexing and parsing | source → syntax tree as JSON |
+| 2. Semantic analysis | syntax tree → typed syntax tree and errors |
+| 3. Code generation | typed syntax tree → RISC-V assembly |
 
 Implements the ChocoPy language designed at UC Berkeley (https://chocopy.org).
 
 ## Build, run, test
 
-Requires JDK 21 and Maven 3.8 or newer. There are no runtime dependencies.
+Requires JDK 21 and Maven 3.8 or newer. The compiler has no runtime
+dependencies; the tests use JUnit, Jackson and the Venus simulator, which Maven
+downloads.
 
 ```bash
-mvn package                                        # build and test
-java -jar target/chocopy.jar ast program.py        # print the syntax tree
-java -jar target/chocopy.jar check program.py      # analyse and print the typed tree
-mvn test -Dsuite=/path/to/programs                 # also check an external suite
+mvn package                                            # build and test
+java -jar target/chocopy.jar ast program.py            # print the syntax tree
+java -jar target/chocopy.jar check program.py          # print the typed tree
+java -jar target/chocopy.jar compile program.py        # print the assembly
+mvn -q test-compile exec:java -Dexec.args=program.py   # compile and run
+mvn test -Dsuite=/path/to/programs                     # also test an external suite
 ```
 
-An external suite is any directory tree of `x.py` files with expected output next
-to them: `x.py.ast` for the syntax tree, `x.py.ast.typed` for the typed tree.
-Valid programs must match exactly; for invalid ones the errors are compared.
+The exit code of the jar is `0` on success, `1` if the program has errors and
+`2` for a usage or file problem. Errors are also printed to standard error.
 
-The exit code is `0` on success, `1` if the program has errors and `2` for a
-usage or file problem. Errors are also printed to standard error.
+An external suite is any directory tree of `x.py` files with the expected
+results next to them:
+
+| File | Checked |
+| --- | --- |
+| `x.py.ast` | syntax tree |
+| `x.py.ast.typed` | typed tree; for an invalid program, its errors |
+| `x.py.out` or `x.py.ast.typed.s.result` | what the compiled program prints |
+| `x.py.in` | input for the compiled program |
 
 ## Stage 1: lexing and parsing
 
@@ -76,39 +87,124 @@ Design notes:
 - **One error per node, and a sensible type anyway.** `1 + "a"` is still an
   `int`, so one mistake does not set off a chain of others.
 
-## Example
+## Stage 3: code generation
+
+```
+typed AST ──► CodeGenerator ──► data + main + functions + runtime.s ──► assembly
+```
+
+| In `chocopy.codegen` | Role |
+| --- | --- |
+| `CodeGenerator` | lays out the program: globals, classes, `main`, functions |
+| `FunctionCompiler` | stack frames, parameters and locals |
+| `StatementCompiler` | assignments, `if`, `while`, `for`, `return` |
+| `ExpressionCompiler` | expressions; the result is always left in `a0` |
+| `ClassLayout` | attribute offsets, dispatch tables and prototypes |
+| `DataSection` | constants, prototypes, global variables |
+| `resources/chocopy/runtime.s` | allocator, `print`, `len`, `input`, strings, lists, errors |
+
+Design notes:
+
+- **A stack machine.** Temporaries are pushed on the stack. There is no register
+  allocation, which keeps every construct a short, local piece of code.
+- **Objects** are a header (type tag, size in words, dispatch table) followed by
+  the attributes; `None` is address 0. A subclass only appends attributes and
+  methods, so offsets stay valid for subclasses.
+- **`int` and `bool` are plain words.** They are wrapped into objects only where
+  an `object` is expected, such as the argument of `print`.
+- **Nested functions** receive a static link to the frame of the enclosing
+  function and follow these links to reach its variables.
+- **Memory** is a 32 MiB heap that only grows. There is no garbage collector.
+- **Run-time errors** print a message and exit with a code:
+
+| Code | Message |
+| --- | --- |
+| 1 | Invalid argument (`print` or `len`) |
+| 2 | Division by zero |
+| 3 | Index out of bounds |
+| 4 | Operation on None |
+| 5 | Out of memory |
+
+Calling convention, as seen by the called function:
+
+```
+fp + 4n      static link (nested functions only)
+fp + 4(n-1)  first argument
+fp + 0       last argument
+fp - 4       return address
+fp - 8       caller's frame pointer
+fp - 12      first local variable, the others below it
+```
+
+## A complete example
+
+[`examples/greet.py`](examples/greet.py):
 
 ```python
-x: int = 1
-print(x + 2)
+class Greeter(object):
+    greeting: str = "Hello, "
+
+    def greet(self: "Greeter", name: str) -> str:
+        return self.greeting + name
+
+def factorial(n: int) -> int:
+    if n <= 1:
+        return 1
+    return n * factorial(n - 1)
+
+name: str = ""
+greeter: Greeter = None
+
+greeter = Greeter()
+for name in ["Ada", "Alan"]:
+    print(greeter.greet(name))
+print(factorial(5))
 ```
 
-The tree for the second line (locations shortened here to one line each):
+**Typed tree** (`check`): the expression `n * factorial(n - 1)`, without
+locations and with types written as `"int"` for brevity:
 
 ```json
-{
-  "kind": "ExprStmt",
-  "location": [2, 1, 2, 12],
-  "expr": {
-    "kind": "CallExpr",
-    "location": [2, 1, 2, 12],
-    "function": { "kind": "Identifier", "location": [2, 1, 2, 5], "name": "print" },
-    "args": [ {
-      "kind": "BinaryExpr",
-      "location": [2, 7, 2, 11],
-      "left": { "kind": "Identifier", "location": [2, 7, 2, 7], "name": "x" },
-      "operator": "+",
-      "right": { "kind": "IntegerLiteral", "location": [2, 11, 2, 11], "value": 2 }
-    } ]
-  }
-}
+{ "kind": "BinaryExpr", "inferredType": "int", "operator": "*",
+  "left":  { "kind": "Identifier", "inferredType": "int", "name": "n" },
+  "right": { "kind": "CallExpr", "inferredType": "int",
+             "function": { "kind": "Identifier", "name": "factorial" },
+             "args": [ { "kind": "BinaryExpr", "inferredType": "int", "operator": "-" } ] } }
 ```
 
-`check` adds an `inferredType` to each expression, here to the addition:
+**Assembly** (`compile`): the same line in `$factorial`, with comments added
+here:
 
-```json
-"inferredType": { "kind": "ClassValueType", "className": "int" }
+```asm
+    lw a0, 0(fp)          # n
+    addi sp, sp, -4       # push it
+    sw a0, 0(sp)
+    lw a0, 0(fp)          # n - 1
+    addi sp, sp, -4
+    sw a0, 0(sp)
+    li a0, 1
+    lw t1, 0(sp)
+    addi sp, sp, 4
+    sub a0, t1, a0
+    addi sp, sp, -4       # push the argument
+    sw a0, 0(sp)
+    jal ra, $factorial
+    addi sp, sp, 4        # pop the argument
+    lw t1, 0(sp)          # pop n
+    addi sp, sp, 4
+    mul a0, t1, a0
+    j label_7             # return
 ```
+
+**Output:**
+
+```
+Hello, Ada
+Hello, Alan
+120
+```
+
+## Errors
 
 For [`examples/type_errors.py`](examples/type_errors.py), `check` reports:
 
@@ -131,3 +227,31 @@ examples/syntax_errors.py:9:10: Parse error near token TIMES: *
 
 The second message follows from the first: the header of `broken` did not parse,
 so the end of its indented body is unexpected.
+
+## Test results
+
+130 unit tests cover the lexer, the parser, the semantic checks and the behaviour
+of compiled programs. Against an external suite of example programs:
+
+| Check | Passing |
+| --- | --- |
+| Syntax trees | 95 of 95 |
+| Typed trees of valid programs | 110 of 110 |
+| Errors of invalid programs | 36 of 36 |
+| Output of compiled programs | 80 of 80 |
+| Output of larger programs | 5 of 5 |
+
+The first three counts include the programs in [`examples/`](examples/).
+
+## Limitations
+
+- No garbage collection: a long-running program that keeps allocating ends with
+  `Out of memory`.
+- No optimisation and no register allocation.
+- A function with about 500 or more parameters or local variables, or a class
+  with that many attributes, exceeds the offsets of `lw`/`sw` and does not
+  assemble.
+- Very deep recursion is not detected.
+- Integer overflow wraps around.
+- A program with syntax errors is not type checked.
+- The assembly uses the system calls of the Venus simulator.

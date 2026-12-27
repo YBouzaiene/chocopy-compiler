@@ -1,0 +1,430 @@
+% ---------- Preamble ----------
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usefonttheme{serif}
+\usepackage{mathptmx}
+\usepackage[scaled=.92]{helvet}
+\usepackage{tikz}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usetikzlibrary{calc,positioning,arrows.meta,shapes.geometric}
+
+\definecolor{mainblue}{RGB}{0,145,234}
+\definecolor{darkblue}{RGB}{0,83,165}
+\definecolor{slate}{RGB}{96,125,139}
+\definecolor{textgray}{RGB}{110,110,110}
+\definecolor{netgray}{RGB}{207,216,220}
+\definecolor{alertred}{RGB}{176,0,42}
+\definecolor{softbg}{RGB}{236,239,241}
+\definecolor{okgreen}{RGB}{46,125,50}
+
+\setbeamercolor{normal text}{fg=black}
+\setbeamercolor{structure}{fg=mainblue}
+\setbeamercolor{alerted text}{fg=alertred}
+\setbeamercolor{itemize item}{fg=slate}
+\setbeamercolor{itemize subitem}{fg=slate}
+\setbeamercolor{enumerate item}{fg=slate}
+\setbeamertemplate{itemize item}{\raisebox{0.1ex}{\scriptsize$\bullet$}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.1ex}{\tiny$\circ$}}
+\setbeamertemplate{enumerate item}{\insertenumlabel.}
+\setbeamertemplate{navigation symbols}{}
+\setlength{\leftmargini}{1.4em}
+
+\newcommand{\netcorner}{%
+  \begin{scope}[netgray, line width=0.4pt]
+    \draw (0,0)--(0.9,0.5)--(1.8,0.2)--(2.6,0.9)--(3.5,0.6);
+    \draw (0.9,0.5)--(1.1,1.4)--(2.0,1.7)--(2.6,0.9);
+    \draw (1.1,1.4)--(0.4,2.0);
+    \draw[dotted] (2.0,1.7)--(3.0,2.2)--(3.5,0.6);
+    \draw (1.8,0.2)--(1.9,-0.7);
+  \end{scope}
+  \foreach \x/\y/\r in {0/0/2.2,0.9/0.5/3,1.8/0.2/1.8,2.6/0.9/3.2,3.5/0.6/2,%
+                        1.1/1.4/2.4,2.0/1.7/3,0.4/2.0/1.8,3.0/2.2/2.2,1.9/-0.7/1.8}{
+    \fill[netgray] (\x,\y) circle (\r pt);
+  }
+  \foreach \x/\y in {2.6/0.9, 1.1/1.4}{
+    \draw[netgray, line width=0.4pt] (\x,\y) circle (6pt);
+  }
+  \fill[mainblue] (0.9,0.5) circle (2pt);
+  \draw[mainblue, line width=0.8pt] (3.0,2.2) circle (5pt);
+}
+
+\setbeamertemplate{background canvas}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \begin{scope}[shift={(current page.north east)}, xshift=-4.1cm, yshift=-2.6cm]
+      \netcorner
+    \end{scope}
+    \begin{scope}[shift={(current page.south west)}, xshift=0.2cm, yshift=0.9cm, rotate=-8]
+      \netcorner
+    \end{scope}
+  \end{tikzpicture}%
+}
+
+\setbeamerfont{frametitle}{family=\rmfamily,series=\bfseries,size=\fontsize{23}{27}\selectfont}
+\setbeamercolor{frametitle}{fg=mainblue}
+\setbeamertemplate{frametitle}{\vspace{0.7em}\hspace{-0.3em}\insertframetitle\par}
+\setbeamersize{text margin left=1.4cm, text margin right=1.4cm}
+\setbeamertemplate{footline}{%
+  \hfill{\sffamily\bfseries\color{mainblue}\large\insertframenumber}\hspace{1.0cm}\vspace{0.6cm}}
+
+\newcommand{\hint}[1]{{\color{alertred}#1}}
+\newcommand{\arrowitem}[1]{\par\smallskip\noindent{\color{mainblue}$\Rightarrow$}\ #1}
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+\newcommand{\hd}[1]{\textbf{\color{darkblue}#1}}
+
+\tikzset{
+  box/.style={draw=slate, fill=softbg, rounded corners=3pt, align=center,
+              font=\small, inner sep=4pt, minimum height=0.9cm},
+  hl/.style={box, draw=mainblue, fill=mainblue!12, line width=0.8pt},
+  dk/.style={box, draw=darkblue, fill=darkblue, text=white},
+  arr/.style={-{Stealth[length=2.2mm]}, slate, line width=0.8pt}
+}
+
+% ---------- Evaluation / Timeline macros ----------
+% bullet line inside an Evaluation box (separate lines with \\)
+\newcommand{\evb}[1]{{\color{slate}\scriptsize$\bullet$}\ #1}
+% bullet line inside a Timeline label: colour, text (separate lines with \\)
+\newcommand{\tlb}[2]{{\color{#1}\tiny$\bullet$}\ {\color{#1}#2}}
+% chevron segment: x, width, fill colour, label (label may be empty)
+\newcommand{\chev}[4]{%
+  \path[fill=#3, draw=white, line width=0.8pt]
+    (#1,-0.4) -- (#1+#2,-0.4) -- (#1+#2+0.3,0) -- (#1+#2,0.4) -- (#1,0.4) -- (#1+0.3,0) -- cycle;
+  \node[font=\sffamily\scriptsize, text=white] at (#1+#2/2+0.15,0) {#4};}
+% label ABOVE the bar: x of the line, y of the text top (positive), date, text
+\newcommand{\tlabove}[4]{%
+  \draw[slate, line width=0.4pt] (#1,0.4) -- (#1,#2);
+  \node[anchor=north west, align=left, font=\scriptsize, inner sep=2pt, text width=3.2cm]
+    at (#1+0.03,#2) {{\bfseries\color{alertred}#3}\\#4};}
+% label BELOW the bar: x of the line, y of the text top (negative), date, text
+\newcommand{\tlbelow}[4]{%
+  \draw[slate, line width=0.4pt] (#1,-0.4) -- (#1,#2-0.9);
+  \node[anchor=north west, align=left, font=\scriptsize, inner sep=2pt, text width=3.2cm]
+    at (#1+0.03,#2) {{\bfseries\color{alertred}#3}\\#4};}
+
+\title{ChocoPy Compiler}
+\subtitle{From statically typed Python to RISC-V assembly: a compiler in three stages}
+\author{Yassine Bouzaiene}
+\date{2026}
+\newcommand{\seminartitle}{Personal project\\Compiler construction in Java}
+
+\setbeamertemplate{title page}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \begin{scope}[shift={(current page.south east)}, xshift=-4.3cm, yshift=0.5cm]
+      \netcorner
+    \end{scope}
+    \node[anchor=north east, text=slate, align=right] at ([xshift=-1.4cm,yshift=-1.0cm]current page.north east)
+      {\bfseries\small\seminartitle};
+    \node[anchor=west, text=mainblue] at ([xshift=2.7cm,yshift=-3.9cm]current page.north west)
+      {\fontsize{40}{44}\selectfont\bfseries\inserttitle};
+    \node[anchor=north west, text=slate, text width=0.75\paperwidth] at ([xshift=2.7cm,yshift=-4.5cm]current page.north west)
+      {\small\insertsubtitle};
+    \node[anchor=west, text=black] at ([xshift=1cm,yshift=2.2cm]current page.south west)
+      {\Large\insertauthor};
+    \node[anchor=west, text=slate] at ([xshift=1cm,yshift=1.3cm]current page.south west)
+      {\large\insertdate};
+  \end{tikzpicture}%
+}
+
+\newcommand{\bx}[3]{{\bfseries\small\color{darkblue}#1}\\[1pt]{\scriptsize #2}\\{\scriptsize #3}}
+
+\begin{document}
+
+{\setbeamertemplate{footline}{}\begin{frame}[plain]\titlepage\end{frame}}
+
+\begin{frame}{Contents}
+  \begin{enumerate}
+    \item Introduction and motivation
+    \item Architecture
+    \item The three stages
+    \item Design principles and testing
+    \item Quick start
+    \item Future work and conclusions
+  \end{enumerate}
+  \vfill
+  {\footnotesize\color{textgray} Implements the ChocoPy language designed at UC Berkeley.}
+\end{frame}
+
+\begin{frame}{Introduction \& Motivation}
+  \begin{itemize}
+    \item \hd{Idea:} ChocoPy, a \alert{statically typed} subset of Python
+    \item \hd{Goal:} a complete compiler, source text to running program
+    \item \hd{Key idea:} small passes, each simple enough to read
+  \end{itemize}
+  \arrowitem{Classes, inheritance, nested functions, lists, strings: all supported.}
+\end{frame}
+
+\begin{frame}[t]{Architecture}
+  \vspace{-0.35cm}
+  \begin{center}
+  \begin{tikzpicture}[node distance=0.4cm]
+    \node[box] (src) {\bx{Source}{\texttt{.py} file}{}};
+    \node[hl, right=of src] (s1) {\bx{Stage 1}{lexer}{parser}};
+    \node[hl, right=of s1] (s2) {\bx{Stage 2}{scopes}{types}};
+    \node[hl, right=of s2] (s3) {\bx{Stage 3}{code}{generator}};
+    \node[dk, right=of s3] (asm) {\bx{\color{white}RISC-V}{RV32IM}{assembly}};
+    \foreach \a/\b in {src/s1, s1/s2, s2/s3, s3/asm} \draw[arr] (\a) -- (\b);
+  \end{tikzpicture}
+  \end{center}
+  \small
+  \renewcommand{\arraystretch}{1.0}
+  \begin{center}
+  \begin{tabular}{lll}
+    \toprule
+    \hd{Command} & \hd{Runs} & \hd{Prints} \\
+    \midrule
+    \code{ast} & stage 1 & syntax tree as JSON \\
+    \code{check} & stages 1--2 & typed tree and errors \\
+    \code{compile} & stages 1--3 & assembly for the Venus simulator \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \arrowitem{Java 21, Maven; \alert{no runtime dependencies}.}
+\end{frame}
+
+\begin{frame}[t]{Stage 1: Lexing and Parsing}
+  \vspace{-0.35cm}
+  \small
+  \begin{center}
+  \begin{tikzpicture}[node distance=0.4cm]
+    \node[box] (a) {characters};
+    \node[hl, right=of a] (b) {\code{Lexer}};
+    \node[box, right=of b] (c) {tokens};
+    \node[hl, right=of c] (d) {\code{Parser}};
+    \node[box, right=of d] (e) {syntax tree};
+    \foreach \x/\y in {a/b, b/c, c/d, d/e} \draw[arr] (\x) -- (\y);
+  \end{tikzpicture}
+  \end{center}
+  \begin{itemize}
+    \item \hd{Hand-written:} indentation becomes \code{INDENT} / \code{DEDENT} tokens
+    \item \hd{Recursive descent:} one method per precedence level
+    \item \hd{Tree:} immutable records, grouped by \alert{sealed interfaces}
+    \item \hd{Recovery:} skip the bad line, keep parsing
+  \end{itemize}
+  \arrowitem{The lexer never fails; all errors come from one place.}
+\end{frame}
+
+\begin{frame}[t]{Stage 2: Declarations and Scopes}
+  \vspace{0.2cm}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item \hd{Pass 1:} collect classes, functions, variables
+        \item \hd{Forward references:} names declared first
+        \item \hd{Rules:} shadowing, inheritance, overrides
+        \item \hd{Returns:} every path must \code{return}
+      \end{itemize}
+      \arrowitem{Types need \alert{sound} declarations.}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering
+      \begin{tikzpicture}[node distance=0.5cm]
+        \node[hl] (g) {global scope\\\scriptsize classes, globals, functions};
+        \node[box, below=of g] (f) {function scope\\\scriptsize parameters, locals};
+        \node[box, below=of f] (n) {nested scope\\\scriptsize \code{nonlocal}, \code{global}};
+        \draw[arr] (n) -- (f);
+        \draw[arr] (f) -- (g);
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Stage 2: Type Checking}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item \hd{Pass 2:} infer a type for every expression
+        \item \hd{Assignability:} subclasses, \code{None}, \code{[]}
+        \item \hd{Join:} closest common superclass
+        \item \hd{Errors:} one per node; checking \alert{continues}
+      \end{itemize}
+      \arrowitem{Results live beside the tree, not inside it.}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering
+      \begin{tikzpicture}[node distance=0.6cm and 0.3cm]
+        \node[hl] (o) {\code{object}};
+        \node[box, below=of o] (a) {\code{Animal}};
+        \node[box, below left=of a] (d) {\code{Dog}};
+        \node[box, below right=of a] (c) {\code{Cat}};
+        \draw[arr] (a) -- (o);
+        \draw[arr] (d) -- (a);
+        \draw[arr] (c) -- (a);
+      \end{tikzpicture}\\[4pt]
+      {\scriptsize join(\code{Dog}, \code{Cat}) = \code{Animal}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[t]{Stage 3: Code Generation}
+  \vspace{-0.35cm}
+  \small
+  \begin{center}
+  \begin{tikzpicture}[node distance=0.4cm]
+    \node[box] (t) {typed tree};
+    \node[hl, right=of t] (g) {generator};
+    \node[box, right=of g] (d) {data + \code{main}\\+ functions};
+    \node[box, below=0.15cm of g] (r) {\code{runtime.s}\\\scriptsize hand-written};
+    \node[dk, right=of d] (o) {assembly};
+    \draw[arr] (t) -- (g);
+    \draw[arr] (g) -- (d);
+    \draw[arr] (d) -- (o);
+    \draw[arr] (r) -| (o);
+  \end{tikzpicture}
+  \end{center}
+  \begin{itemize}
+    \item \hd{Stack machine:} result in \code{a0}, temporaries pushed
+    \item \hd{Unboxed:} \code{int}, \code{bool} are plain words until an \code{object} is needed
+    \item \hd{Nested functions:} \alert{static links} to the enclosing frame
+    \item \hd{Evaluation order:} exactly as the language manual defines
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[t]{Stage 3: Objects and Stack Frames}
+  \vspace{0.2cm}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \centering \hd{Object}\par\smallskip
+      \renewcommand{\arraystretch}{1.15}
+      \begin{tabular}{rl}
+        \toprule
+        0 & type tag \\
+        4 & size in words \\
+        8 & dispatch table \\
+        12+ & attributes \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering \hd{Frame of a function}\par\smallskip
+      \renewcommand{\arraystretch}{1.15}
+      \begin{tabular}{rl}
+        \toprule
+        \code{fp+4n} & static link \\
+        \code{fp+0} & last argument \\
+        \code{fp-4} & return address \\
+        \code{fp-8} & caller's \code{fp} \\
+        \code{fp-12} & first local \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \arrowitem{Subclasses only append: offsets stay \alert{valid} for every subclass.}
+\end{frame}
+
+\begin{frame}{Stage 3: Runtime}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item \hd{Allocator:} bump pointer, 32 MiB heap
+        \item \hd{Built-ins:} \code{print}, \code{len}, \code{input}
+        \item \hd{Sequences:} concatenate, compare, index
+        \item \hd{Safety:} \code{None}, bounds, zero checks
+      \end{itemize}
+      \arrowitem{Every failure: a message and an \alert{exit code}.}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \renewcommand{\arraystretch}{1.15}
+      \begin{tabular}{cl}
+        \toprule
+        \hd{Code} & \hd{Run-time error} \\
+        \midrule
+        1 & Invalid argument \\
+        2 & Division by zero \\
+        3 & Index out of bounds \\
+        4 & Operation on None \\
+        5 & Out of memory \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Design Principles}
+  \begin{itemize}
+    \item \hd{Readable first:} no generators, no clever tricks
+    \item \hd{One job per pass:} parse, declare, type, generate
+    \item \hd{Immutable trees:} analysis results kept \alert{separately}
+    \item \hd{Self-contained output:} runtime shipped with every program
+  \end{itemize}
+  \arrowitem{Each construct maps to a short, local piece of code.}
+\end{frame}
+
+\begin{frame}{Testing}
+  \small
+  \begin{itemize}
+    \item \hd{Unit tests:} 130, across all stages
+    \item \hd{End to end:} compile, run on the Venus simulator, compare output
+  \end{itemize}
+  \medskip
+  \renewcommand{\arraystretch}{1.15}
+  \begin{center}
+  \begin{tabular}{llr}
+    \toprule
+    \hd{Stage} & \hd{Compared} & \hd{Passing} \\
+    \midrule
+    1 & syntax trees & 95 / 95 \\
+    2 & typed trees of valid programs & 110 / 110 \\
+    2 & errors of invalid programs & 36 / 36 \\
+    3 & output of sample programs & 80 / 80 \\
+    3 & output of larger programs & 5 / 5 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+\begin{frame}[fragile,t]{Quick Start}
+  \vspace{-0.35cm}
+  \small Requirements: JDK 21, Maven 3.8+.
+{\footnotesize
+\begin{verbatim}
+mvn package                        # build and test
+java -jar target/chocopy.jar ast     program.py
+java -jar target/chocopy.jar check   program.py
+java -jar target/chocopy.jar compile program.py
+
+# compile and run on the simulator
+mvn -q test-compile exec:java -Dexec.args=examples/greet.py
+\end{verbatim}
+}
+  \arrowitem{Output: \code{Hello, Ada}; \code{Hello, Alan}; \code{120}.}
+\end{frame}
+
+\begin{frame}{Future Challenges and Directions}
+  \begin{itemize}
+    \item \hd{Memory:} a \alert{garbage collector} for the heap
+    \item \hd{Speed:} \alert{register allocation} instead of stack traffic
+    \item \hd{Optimisation:} constant folding, fewer \code{None} checks
+    \item \hd{Limits:} large stack frames, stack overflow detection
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Conclusions}
+  \begin{itemize}
+    \item Complete pipeline: ChocoPy source to RISC-V assembly
+    \item Three stages, each \alert{tested} on its own
+    \item All external example programs behave as expected
+    \item \textbf{Open ends:} garbage collection, optimisation
+  \end{itemize}
+\end{frame}
+
+{\setbeamertemplate{footline}{}
+\begin{frame}[plain]\vfill\centering{\color{mainblue}\fontsize{28}{32}\selectfont\bfseries Thank you for your attention !!}\vfill\end{frame}}
+
+\begin{frame}{References}
+  \footnotesize
+  \begin{itemize}
+    \item ChocoPy: \code{https://chocopy.org}
+    \item ChocoPy v2.2: Language Manual and Reference
+    \item ChocoPy v2.2: RISC-V Implementation Guide
+    \item The RISC-V Instruction Set Manual, \code{https://riscv.org}
+    \item Venus: RISC-V simulator
+  \end{itemize}
+\end{frame}
+
+\end{document}
