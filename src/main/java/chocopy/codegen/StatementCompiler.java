@@ -3,6 +3,7 @@ package chocopy.codegen;
 import chocopy.ast.Expr;
 import chocopy.ast.Expr.Identifier;
 import chocopy.ast.Expr.IndexExpr;
+import chocopy.ast.Expr.MemberExpr;
 import chocopy.ast.Stmt;
 import chocopy.ast.Stmt.AssignStmt;
 import chocopy.ast.Stmt.ExprStmt;
@@ -55,8 +56,8 @@ final class StatementCompiler {
                     expressions.store(name.name(), frame);
                 }
                 case IndexExpr element -> assignElement(element, type, frame);
-                default -> throw new UnsupportedOperationException(
-                        target.getClass().getSimpleName());
+                case MemberExpr member -> assignAttribute(member, type, frame);
+                default -> throw new IllegalStateException("not assignable: " + target);
             }
         }
         asm.emit("addi sp, sp, 4");
@@ -74,6 +75,16 @@ final class StatementCompiler {
         asm.pop("t1");
         expressions.elementAddress("t1", "a1");
         asm.emit("sw a0, 16(t1)");
+    }
+
+    /** The value is on top of the stack. */
+    private void assignAttribute(MemberExpr member, ValueType type, Frame frame) {
+        expressions.compileObject(member, frame);
+        asm.push("a0");
+        asm.emit("lw a0, 4(sp)");
+        expressions.convert(type, expressions.typeOf(member));
+        asm.pop("t1");
+        asm.emit("sw a0, %d(t1)", expressions.attributeOffset(member));
     }
 
     /**

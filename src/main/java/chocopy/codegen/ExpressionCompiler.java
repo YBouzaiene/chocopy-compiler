@@ -9,12 +9,17 @@ import chocopy.ast.Expr.IfExpr;
 import chocopy.ast.Expr.IndexExpr;
 import chocopy.ast.Expr.IntegerLiteral;
 import chocopy.ast.Expr.ListExpr;
+import chocopy.ast.Expr.MemberExpr;
+import chocopy.ast.Expr.MethodCallExpr;
 import chocopy.ast.Expr.NoneLiteral;
 import chocopy.ast.Expr.StringLiteral;
 import chocopy.ast.Expr.UnaryExpr;
 import chocopy.semantic.Annotations;
 import chocopy.types.ValueType;
+import chocopy.types.ValueType.ClassValueType;
 import chocopy.types.ValueType.ListValueType;
+
+import java.util.Map;
 
 /** Emits code that leaves the value of an expression in {@code a0}. */
 final class ExpressionCompiler {
@@ -22,7 +27,11 @@ final class ExpressionCompiler {
     private final DataSection data;
     private final Annotations annotations;
 
-    ExpressionCompiler(Assembly asm, DataSection data, Annotations annotations) {
+    private final Map<String, ClassLayout> classes;
+
+    ExpressionCompiler(Assembly asm, DataSection data, Annotations annotations,
+            Map<String, ClassLayout> classes) {
+        this.classes = classes;
         this.asm = asm;
         this.data = data;
         this.annotations = annotations;
@@ -63,11 +72,21 @@ final class ExpressionCompiler {
             case UnaryExpr unary -> unary(unary, frame);
             case BinaryExpr binary -> binary(binary, frame);
             case IfExpr choice -> choice(choice, frame);
-            case CallExpr call -> call(call, frame);
+            case CallExpr call -> {
+                String name = call.function().name();
+                if (classes.containsKey(name)) {
+                    construct(name, frame);
+                } else {
+                    call(call, frame);
+                }
+            }
+            case MemberExpr member -> {
+                compileObject(member, frame);
+                asm.emit("lw a0, %d(a0)", attributeOffset(member));
+            }
+            case MethodCallExpr call -> methodCall(call, frame);
             case ListExpr list -> list(list, frame);
             case IndexExpr element -> index(element, frame);
-            default -> throw new UnsupportedOperationException(
-                    expression.getClass().getSimpleName());
         }
     }
 
@@ -311,6 +330,64 @@ final class ExpressionCompiler {
         asm.label(otherwise);
         compileAs(choice.elseExpr(), typeOf(choice), frame);
         asm.label(end);
+    }
+
+    /** Leaves the object of a member access in {@code a0}, having checked for None. */
+    void compileObject(MemberExpr member, Frame frame) {
+        compileAs(member.object(), ValueType.OBJECT, frame);
+        asm.jumpIfZero("a0", "error_none");
+    }
+
+    int attributeOffset(MemberExpr member) {
+        return layout(member.object()).attributeOffset(member.member().name());
+    }
+
+    private ClassLayout layout(Expr object) {
+        return classes.get(((ClassValueType) typeOf(object)).className());
+    }
+
+    /** {@code C()}: copy the prototype, then run {@code __init__} on the copy. */
+    private void construct(String name, Frame frame) {
+        switch (name) {
+            case "int", "bool" -> asm.emit("li a0, 0");
+            case "str" -> asm.emit("la a0, %s", data.string(""));
+            default -> {
+                asm.emit("la a0, %s", classes.get(name).prototype());
+                asm.emit("jal ra, alloc");
+                asm.push("a0");
+                invoke(0, classes.get(name).methodOffset("__init__"));
+                asm.pop("a0");
+            }
+        }
+    }
+
+    /** The object is evaluated and checked before any argument is. */
+    private void methodCall(MethodCallExpr call, Frame frame) {
+        MemberExpr method = call.method();
+        ClassLayout layout = layout(method.object());
+        String name = method.member().name();
+        Binding.Function function = layout.method(name);
+
+        compileObject(method, frame);
+        asm.push("a0");
+        for (int i = 0; i < call.args().size(); i++) {
+            // The first parameter is the object itself.
+            compileAs(call.args().get(i), function.type().parameters().get(i + 1), frame);
+            asm.push("a0");
+        }
+        invoke(call.args().size(), layout.methodOffset(name));
+        asm.emit("addi sp, sp, %d", 4 * (call.args().size() + 1));
+    }
+
+    /**
+     * Calls a method through the dispatch table of the object that is on the
+     * stack below {@code arguments} arguments.
+     */
+    private void invoke(int arguments, int methodOffset) {
+        asm.emit("lw t0, %d(sp)", 4 * arguments);
+        asm.emit("lw t0, 8(t0)");
+        asm.emit("lw t0, %d(t0)", methodOffset);
+        asm.emit("jalr ra, t0, 0");
     }
 
     /** Arguments are pushed left to right and popped again by the caller. */
