@@ -18,20 +18,20 @@ import org.junit.jupiter.api.DynamicTest;
  * Finds programs with an expected output next to them: in {@code examples/} and,
  * when {@code -Dsuite=<dir>} is given, everywhere below that directory.
  */
-final class Suite {
-    static final ObjectMapper JSON = new ObjectMapper();
+public final class Suite {
+    public static final ObjectMapper JSON = new ObjectMapper();
 
     private Suite() {
     }
 
     /** One test per program {@code x.py} that has a file {@code x.py<suffix>}. */
-    static Stream<DynamicTest> tests(String suffix, Consumer<Path> check) {
+    public static Stream<DynamicTest> tests(String suffix, Consumer<Path> check) {
         return programs(suffix).stream()
                 .map(program -> DynamicTest.dynamicTest(
                         program.toString(), () -> check.accept(program)));
     }
 
-    static List<Path> programs(String suffix) {
+    public static List<Path> programs(String suffix) {
         List<Path> roots = new ArrayList<>(List.of(Path.of("examples")));
         String suite = System.getProperty("suite", "");
         if (!suite.isEmpty()) {
@@ -52,7 +52,7 @@ final class Suite {
         return programs;
     }
 
-    static String source(Path program) {
+    public static String source(Path program) {
         try {
             return Files.readString(program, StandardCharsets.ISO_8859_1);
         } catch (IOException e) {

@@ -1,6 +1,7 @@
 package chocopy;
 
 import chocopy.ast.Node.CompilerError;
+import chocopy.codegen.CodeGenerator;
 import chocopy.ast.Program;
 import chocopy.json.AstJson;
 import chocopy.parser.Parser;
@@ -11,13 +12,15 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 /** Command line entry point: {@code java -jar chocopy.jar check program.py}. */
 public final class Main {
     private static final String USAGE = """
             usage: java -jar chocopy.jar <command> <file>
-              ast    parse the program and print its syntax tree as JSON
-              check  also run semantic analysis and print the typed tree""";
+              ast      parse the program and print its syntax tree as JSON
+              check    also run semantic analysis and print the typed tree
+              compile  check the program and print RISC-V assembly""";
 
     private Main() {
     }
@@ -32,7 +35,7 @@ public final class Main {
      * @return 0 on success, 1 if the program has errors, 2 for a usage or I/O problem
      */
     static int run(String[] args, PrintStream out, PrintStream err) {
-        if (args.length != 2 || !args[0].equals("ast") && !args[0].equals("check")) {
+        if (args.length != 2 || !List.of("ast", "check", "compile").contains(args[0])) {
             err.println(USAGE);
             return 2;
         }
@@ -47,12 +50,16 @@ public final class Main {
 
         Program program = Parser.parse(source);
         // A tree with syntax errors is incomplete, so it is not analysed.
-        if (args[0].equals("check") && program.errors().errors().isEmpty()) {
-            SemanticAnalyzer.Result result = SemanticAnalyzer.analyze(program);
+        SemanticAnalyzer.Result result = null;
+        if (!args[0].equals("ast") && program.errors().errors().isEmpty()) {
+            result = SemanticAnalyzer.analyze(program);
             program = result.program();
-            out.print(AstJson.write(program, result.annotations()));
-        } else {
-            out.print(AstJson.write(program));
+        }
+        if (!args[0].equals("compile")) {
+            out.print(result == null ? AstJson.write(program)
+                    : AstJson.write(program, result.annotations()));
+        } else if (program.errors().errors().isEmpty()) {
+            out.print(CodeGenerator.generate(program, result.annotations()));
         }
         for (CompilerError error : program.errors().errors()) {
             err.printf("%s:%d:%d: %s%n", args[1], error.location().firstLine(),
