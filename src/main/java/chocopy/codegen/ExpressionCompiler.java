@@ -6,12 +6,15 @@ import chocopy.ast.Expr.BooleanLiteral;
 import chocopy.ast.Expr.CallExpr;
 import chocopy.ast.Expr.Identifier;
 import chocopy.ast.Expr.IfExpr;
+import chocopy.ast.Expr.IndexExpr;
 import chocopy.ast.Expr.IntegerLiteral;
+import chocopy.ast.Expr.ListExpr;
 import chocopy.ast.Expr.NoneLiteral;
 import chocopy.ast.Expr.StringLiteral;
 import chocopy.ast.Expr.UnaryExpr;
 import chocopy.semantic.Annotations;
 import chocopy.types.ValueType;
+import chocopy.types.ValueType.ListValueType;
 
 /** Emits code that leaves the value of an expression in {@code a0}. */
 final class ExpressionCompiler {
@@ -61,9 +64,20 @@ final class ExpressionCompiler {
             case BinaryExpr binary -> binary(binary, frame);
             case IfExpr choice -> choice(choice, frame);
             case CallExpr call -> call(call, frame);
+            case ListExpr list -> list(list, frame);
+            case IndexExpr element -> index(element, frame);
             default -> throw new UnsupportedOperationException(
                     expression.getClass().getSimpleName());
         }
+    }
+
+    /** The declared type of a variable. */
+    ValueType variableType(String name, Frame frame) {
+        return switch (frame.scope().lookup(name)) {
+            case Binding.Global global -> global.type();
+            case Binding.Local local -> local.type();
+            case Binding.Function ignored -> throw new IllegalStateException(name);
+        };
     }
 
     void load(String name, Frame frame) {
@@ -120,11 +134,21 @@ final class ExpressionCompiler {
             asm.label(end);
             return;
         }
+        ValueType operands = typeOf(binary.left());
         compile(binary.left(), frame);
+        if (operator.equals("+") && !operands.equals(ValueType.INT)
+                && !operands.equals(ValueType.STR)) {
+            concatenateLists(binary, frame);
+            return;
+        }
         asm.push("a0");
         compile(binary.right(), frame);
         asm.pop("t1");
         // Now t1 is the left operand and a0 the right one.
+        if (operands.equals(ValueType.STR) && !operator.equals("is")) {
+            stringOperation(operator);
+            return;
+        }
         switch (operator) {
             case "+" -> asm.emit("add a0, t1, a0");
             case "-" -> asm.emit("sub a0, t1, a0");
@@ -151,6 +175,104 @@ final class ExpressionCompiler {
             }
             default -> throw new UnsupportedOperationException(operator);
         }
+    }
+
+    private void stringOperation(String operator) {
+        asm.emit("mv a1, a0");
+        asm.emit("mv a0, t1");
+        if (operator.equals("+")) {
+            asm.emit("jal ra, str_concat");
+        } else {
+            asm.emit("jal ra, str_equals");
+            if (operator.equals("!=")) {
+                asm.emit("seqz a0, a0");
+            }
+        }
+    }
+
+    /** The left list is in {@code a0}. */
+    private void concatenateLists(BinaryExpr binary, Frame frame) {
+        ValueType result = typeOf(binary);
+        boxElements(typeOf(binary.left()), result);
+        asm.push("a0");
+        compile(binary.right(), frame);
+        boxElements(typeOf(binary.right()), result);
+        asm.emit("mv a1, a0");
+        asm.pop("a0");
+        asm.emit("jal ra, list_concat");
+    }
+
+    /**
+     * {@code [int] + [str]} is an {@code [object]}, so the numbers of the first
+     * list have to be wrapped into objects.
+     */
+    private void boxElements(ValueType list, ValueType result) {
+        if (!(list instanceof ListValueType from) || !(result instanceof ListValueType to)
+                || from.elementType().equals(to.elementType())) {
+            return;
+        }
+        if (from.elementType().equals(ValueType.INT)) {
+            asm.emit("la a1, box_int");
+            asm.emit("jal ra, box_list");
+        } else if (from.elementType().equals(ValueType.BOOL)) {
+            asm.emit("la a1, box_bool");
+            asm.emit("jal ra, box_list");
+        }
+    }
+
+    private void list(ListExpr list, Frame frame) {
+        // The type of [] is <Empty>, which has no element type, but also no elements.
+        ValueType element = typeOf(list) instanceof ListValueType type
+                ? type.elementType() : ValueType.OBJECT;
+        for (Expr item : list.elements()) {
+            compileAs(item, element, frame);
+            asm.push("a0");
+        }
+        int length = list.elements().size();
+        asm.emit("la a0, $list$prototype");
+        asm.emit("li a1, %d", 4 + length);
+        asm.emit("jal ra, alloc2");
+        asm.emit("li t0, %d", length);
+        asm.emit("sw t0, 12(a0)");
+        // Pop the elements into the list, starting with the last one.
+        asm.emit("li t1, %d", 16 + 4 * length);
+        asm.emit("add t1, a0, t1");
+        for (int i = 0; i < length; i++) {
+            asm.emit("addi t1, t1, -4");
+            asm.pop("t0");
+            asm.emit("sw t0, 0(t1)");
+        }
+    }
+
+    private void index(IndexExpr element, Frame frame) {
+        compile(element.list(), frame);
+        asm.push("a0");
+        compile(element.index(), frame);
+        if (typeOf(element.list()).equals(ValueType.STR)) {
+            asm.emit("mv a1, a0");
+            asm.pop("a0");
+            asm.emit("jal ra, str_char");
+        } else {
+            asm.pop("t1");
+            elementAddress("t1", "a0");
+            asm.emit("lw a0, 16(t1)");
+        }
+    }
+
+    /**
+     * Checks an access to a list and moves {@code list} forward so that the
+     * element is at offset 16 from it.
+     */
+    void elementAddress(String list, String index) {
+        asm.jumpIfZero(list, "error_none");
+        String inside = asm.newLabel();
+        asm.emit("lw t2, 12(%s)", list);
+        // Unsigned, so that a negative index is too large as well.
+        asm.emit("bltu %s, t2, %s", index, inside);
+        asm.emit("j error_index");
+        asm.label(inside);
+        asm.emit("slli t2, %s, 2", index);
+        asm.emit("add %s, %s, t2", list, list);
     }
 
     // RISC-V rounds towards zero, Python towards minus infinity. The two differ
